@@ -5,6 +5,10 @@ It runs on your computer, opens in its own window, and keeps your keys and games
 
 ## Start it
 
+**Easiest:** download the zip for your computer from the [Releases page](https://github.com/astamboli/fivestack/releases), unzip it and open `fivestack`. Windows shows a SmartScreen warning the first time (More info, Run anyway). A Mac blocks it until you allow it under System Settings, Privacy & Security. `fivestack-mac.zip` is for M-series Macs.
+
+**From source:**
+
 1. Install Rust from https://rustup.rs. On Windows, say yes if it offers the Visual Studio build tools.
 2. Windows: double-click `run.bat`. Mac: run `./run.command` in Terminal. The first start builds the app, which takes a few minutes.
 3. To look around first, use `demo.bat` (or `./run.command --demo`). It uses made-up players and a looping draft, and needs no keys.

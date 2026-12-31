@@ -20,6 +20,16 @@ jobs:
       - if: matrix.target != 'x86_64-apple-darwin'
         run: cargo test --release
       - run: cargo build --release --target ${{ matrix.target }}
+      - name: Start the app and check that it answers
+        if: matrix.target != 'x86_64-apple-darwin'
+        shell: bash
+        run: |
+          ./target/${{ matrix.target }}/release/fivestack --demo --no-window &
+          for i in $(seq 20); do curl -sf http://127.0.0.1:5056/api/state -o state.json && break; sleep 1; done
+          grep -q '"demo":true' state.json
+          curl -sf http://127.0.0.1:5056/api/live | grep -q 'Demo draft'
+          curl -sf -X POST -H 'x-fivestack: 1' -H 'content-type: application/json' -d '{}' http://127.0.0.1:5056/api/comps | grep -q '"champs"'
+          curl -s -X POST -H 'x-fivestack: 1' http://127.0.0.1:5056/api/quit
       - if: runner.os == 'Windows'
         run: |
           mkdir out
