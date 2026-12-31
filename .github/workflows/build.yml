@@ -1,0 +1,40 @@
+# Every push is tested. Pushing a tag such as v0.2.0 also publishes downloads on the Releases page.
+name: build
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - { os: windows-latest, target: x86_64-pc-windows-msvc, zip: fivestack-windows.zip }
+          - { os: macos-latest, target: aarch64-apple-darwin, zip: fivestack-mac.zip }
+          - { os: macos-latest, target: x86_64-apple-darwin, zip: fivestack-mac-intel.zip }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup target add ${{ matrix.target }}
+      - if: matrix.target != 'x86_64-apple-darwin'
+        run: cargo test --release
+      - run: cargo build --release --target ${{ matrix.target }}
+      - if: runner.os == 'Windows'
+        run: |
+          mkdir out
+          copy target/${{ matrix.target }}/release/fivestack.exe out/
+          copy README.md out/
+          Compress-Archive out/* ${{ matrix.zip }}
+      - if: runner.os == 'macOS'
+        run: |
+          mkdir out && cp target/${{ matrix.target }}/release/fivestack README.md out/
+          cd out && zip -r ../${{ matrix.zip }} .
+      - uses: actions/upload-artifact@v4
+        with: { name: "${{ matrix.zip }}", path: "${{ matrix.zip }}" }
+      - if: startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes "Fivestack" || true
+          gh release upload "$GITHUB_REF_NAME" "${{ matrix.zip }}" --clobber

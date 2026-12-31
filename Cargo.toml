@@ -1,0 +1,20 @@
+[package]
+name = "fivestack"
+version = "0.2.0"
+edition = "2021"
+description = "Standalone League of Legends draft helper and game review tool for a five-player team"
+
+[dependencies]
+anyhow = "1"
+axum = { version = "0.8", default-features = false, features = ["http1", "json", "tokio", "query"] }
+base64 = "0.22"
+# native-tls uses Windows' and macOS' own TLS, so no C toolchain extras are needed there
+reqwest = { version = "0.13", default-features = false, features = ["native-tls", "json", "query", "system-proxy", "http2"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "time", "process", "sync"] }
+tower = { version = "0.5", features = ["util"] }
+tower-http = { version = "0.7", features = ["fs"] }
+
+[profile.release]
+strip = true
